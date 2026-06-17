@@ -1,0 +1,489 @@
+fashion_store_html = """<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>متجر فاشن | أحدث صيحات الموضة والأزياء</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;600;700&display=swap');
+        
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Cairo', sans-serif;
+            transition: background-color 0.3s, color 0.3s;
+        }
+
+        :root {
+            --primary-color: #111111;
+            --accent-color: #b8926a;
+            --bg-color: #f9f9f9;
+            --card-bg: #ffffff;
+            --text-color: #333333;
+            --light-grey: #e2e8f0;
+        }
+
+        /* الوضع الليلي */
+        [data-theme="dark"] {
+            --primary-color: #ffffff;
+            --accent-color: #d4af37;
+            --bg-color: #121212;
+            --card-bg: #1e1e1e;
+            --text-color: #e0e0e0;
+            --light-grey: #333333;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            line-height: 1.6;
+        }
+
+        header {
+            background-color: var(--card-bg);
+            border-bottom: 1px solid var(--light-grey);
+            position: fixed;
+            width: 100%;
+            top: 0;
+            z-index: 1000;
+        }
+
+        .nav-container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 15px 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .logo {
+            font-size: 24px;
+            font-weight: 700;
+            color: var(--primary-color);
+            text-decoration: none;
+            letter-spacing: 1px;
+        }
+
+        .nav-links {
+            display: flex;
+            list-style: none;
+            gap: 30px;
+            align-items: center;
+        }
+
+        .nav-links a {
+            text-decoration: none;
+            color: var(--text-color);
+            font-weight: 600;
+            opacity: 0.8;
+        }
+
+        .nav-links a:hover {
+            color: var(--accent-color);
+            opacity: 1;
+        }
+
+        .header-actions {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+        }
+
+        .theme-toggle, .cart-icon {
+            font-size: 20px;
+            cursor: pointer;
+            background: none;
+            border: none;
+            color: var(--primary-color);
+            position: relative;
+        }
+
+        .cart-count {
+            position: absolute;
+            top: -8px;
+            right: -10px;
+            background-color: var(--accent-color);
+            color: white;
+            font-size: 11px;
+            padding: 2px 6px;
+            border-radius: 50%;
+            font-weight: bold;
+        }
+
+        .hero {
+            margin-top: 70px;
+            height: 60vh;
+            background: linear-gradient(rgba(0,0,0,0.5), rgba(0,0,0,0.5)), url('https://images.unsplash.com/photo-1490481651871-ab68de25d43d?q=80&w=1200') no-repeat center center/cover;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            color: white;
+        }
+
+        .hero-content h1 { font-size: 42px; margin-bottom: 15px; font-weight: 700; }
+        .hero-content p { font-size: 18px; margin-bottom: 30px; }
+
+        .btn-shop {
+            background-color: var(--accent-color);
+            color: white;
+            padding: 12px 35px;
+            text-decoration: none;
+            font-weight: 600;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 16px;
+            border: none;
+        }
+
+        /* فلاتر التصنيفات */
+        .category-filter {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            margin: 40px 0 20px;
+        }
+
+        .filter-btn {
+            background: var(--card-bg);
+            color: var(--text-color);
+            border: 1px solid var(--light-grey);
+            padding: 8px 20px;
+            border-radius: 20px;
+            cursor: pointer;
+            font-weight: 600;
+        }
+
+        .filter-btn.active, .filter-btn:hover {
+            background: var(--accent-color);
+            color: white;
+            border-color: var(--accent-color);
+        }
+
+        .products-section {
+            max-width: 1200px;
+            margin: 0 auto 60px;
+            padding: 0 20px;
+        }
+
+        .section-title {
+            text-align: center;
+            font-size: 28px;
+            margin-bottom: 30px;
+            color: var(--primary-color);
+        }
+
+        .products-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+            gap: 30px;
+        }
+
+        .product-card {
+            background: var(--card-bg);
+            border: 1px solid var(--light-grey);
+            border-radius: 8px;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            transform: translateY(0);
+            transition: transform 0.3s, box-shadow 0.3s;
+        }
+
+        .product-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 20px rgba(0,0,0,0.1);
+        }
+
+        .product-image {
+            width: 100%;
+            height: 320px;
+            object-fit: cover;
+        }
+
+        .product-info {
+            padding: 20px;
+            text-align: center;
+            display: flex;
+            flex-direction: column;
+            flex-grow: 1;
+        }
+
+        .product-title { font-size: 16px; margin-bottom: 8px; color: var(--text-color); }
+        .product-price { font-size: 18px; color: var(--accent-color); font-weight: 700; margin-bottom: 15px; }
+
+        .btn-add-cart {
+            background-color: var(--primary-color);
+            color: var(--bg-color);
+            border: none;
+            padding: 10px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-weight: 600;
+        }
+
+        /* السلة الجانبية المتطورة */
+        .cart-sidebar {
+            position: fixed;
+            top: 0;
+            left: -400px;
+            width: 380px;
+            height: 100%;
+            background-color: var(--card-bg);
+            box-shadow: 2px 0 10px rgba(0,0,0,0.2);
+            z-index: 2000;
+            transition: left 0.3s ease;
+            padding: 30px 20px;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .cart-sidebar.active { left: 0; }
+
+        .cart-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            border-bottom: 1px solid var(--light-grey);
+            padding-bottom: 15px;
+        }
+
+        .close-cart { font-size: 24px; background: none; border: none; cursor: pointer; color: var(--text-color); }
+        .cart-items { flex-grow: 1; overflow-y: auto; }
+
+        .cart-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+            padding-bottom: 15px;
+            border-bottom: 1px dashed var(--light-grey);
+        }
+
+        .qty-controls {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin-top: 5px;
+        }
+
+        .qty-btn {
+            background: var(--light-grey);
+            border: none;
+            width: 25px;
+            height: 25px;
+            border-radius: 50%;
+            cursor: pointer;
+            color: var(--text-color);
+            font-weight: bold;
+        }
+
+        .btn-checkout {
+            background-color: #25D366; /* لون الواتساب */
+            color: white;
+            width: 100%;
+            padding: 12px;
+            border: none;
+            border-radius: 4px;
+            font-size: 16px;
+            font-weight: bold;
+            margin-top: 20px;
+            cursor: pointer;
+        }
+
+        footer {
+            background-color: #111111;
+            color: #999;
+            padding: 40px 20px;
+            text-align: center;
+            margin-top: 60px;
+            border-top: 3px solid var(--accent-color);
+        }
+
+        footer p { color: #fff; margin-bottom: 10px; }
+        .social-icons { margin-top: 15px; font-size: 20px; }
+        .social-icons a { color: #fff; margin: 0 10px; text-decoration: none; }
+
+        @media (max-width: 768px) {
+            .hero-content h1 { font-size: 30px; }
+            .nav-links { display: none; }
+            .cart-sidebar { width: 100%; left: -100%; }
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <nav class="nav-container">
+            <a href="#" class="logo">FASHION STORE</a>
+            <ul class="nav-links">
+                <li><a href="#">الرئيسية</a></li>
+                <li><a href="#shop">المتجر</a></li>
+            </ul>
+            <div class="header-actions">
+                <button class="theme-toggle" onclick="toggleTheme()"><i class="fas fa-moon"></i></button>
+                <button class="cart-icon" onclick="toggleCart()">
+                    <i class="fas fa-shopping-bag"></i> <span class="cart-count" id="cart-count">0</span>
+                </button>
+            </div>
+        </nav>
+    </header>
+
+    <section class="hero">
+        <div class="hero-content">
+            <h1>أحدث تشكيلة ملابس لعام 2026</h1>
+            <p>اكتشفي الأناقة والراحة في تصميم واحد وبأسعار تناسبكِ</p>
+            <a href="#shop" class="btn-shop">تسوقي الآن</a>
+        </div>
+    </section>
+
+    <div class="category-filter">
+        <button class="filter-btn active" onclick="filterProducts('all')">الكل</button>
+        <button class="filter-btn" onclick="filterProducts('women')">نسائي</button>
+        <button class="filter-btn" onclick="filterProducts('men')">رجالي</button>
+    </div>
+
+    <section class="products-section" id="shop">
+        <h2 class="section-title">المجموعة المميزة</h2>
+        <div class="products-grid" id="products-container"></div>
+    </section>
+
+    <div class="cart-sidebar" id="cartSidebar">
+        <div class="cart-header">
+            <h3>سلة المشتريات</h3>
+            <button class="close-cart" onclick="toggleCart()">&times;</button>
+        </div>
+        <div class="cart-items" id="cartItems"></div>
+        <div class="cart-total">
+            <span>الإجمالي:</span>
+            <span id="cartTotal">0.00 €</span>
+        </div>
+        <button class="btn-checkout" onclick="checkout()"><i class="fab fa-whatsapp"></i> إرسال الطلب عبر الواتساب</button>
+    </div>
+
+    <footer>
+        <p>متجر فاشن ستور للأزياء والموضة</p>
+        <p style="color: #666; font-size: 12px;">&copy; 2026 جميع الحقوق محفوظة. تم التطوير بكل حب بواسطة Samera Mohamed.</p>
+        <div class="social-icons">
+            <a href="https://facebook.com" target="_blank"><i class="fab fa-facebook"></i></a>
+        </div>
+    </footer>
+
+    <script>
+        const products = [
+            { id: 1, name: 'قميص قطني كلاسيك - أزرق', price: 145, category: 'men', img: 'https://images.unsplash.com/photo-1596755094514-f87e34085b2c?q=80&w=500' },
+            { id: 2, name: 'سويت شيرت عصري - أبيض مريح', price: 135, category: 'men', img: 'https://images.unsplash.com/photo-1620799140408-edc6dcb6d633?q=80&w=500' },
+            { id: 3, name: 'فستان سهرة كلاسيكي - بني', price: 176, category: 'women', img: 'https://images.unsplash.com/photo-1539109136881-3be0616acf4b?q=80&w=500' },
+            { id: 4, name: 'بدلة رسمية فاخرة - كحلي', price: 185, category: 'men', img: 'https://images.unsplash.com/photo-1507679799987-c73779587ccf?q=80&w=500' }
+        ];
+
+        let cart = [];
+
+        function displayProducts(filteredProducts) {
+            const container = document.getElementById('products-container');
+            container.innerHTML = '';
+            filteredProducts.forEach(p => {
+                container.innerHTML += `
+                    <div class="product-card">
+                        <img src="${p.img}" alt="${p.name}" class="product-image">
+                        <div class="product-info">
+                            <h3 class="product-title">${p.name}</h3>
+                            <div class="product-price">${p.price}.00 €</div>
+                            <button class="btn-add-cart" onclick="addToCart(${p.id})">إضافة للسلة</button>
+                        </div>
+                    </div>
+                `;
+            });
+        }
+
+        function filterProducts(cat) {
+            document.querySelectorAll('.filter-btn').forEach(btn => btn.classList.remove('active'));
+            event.target.classList.add('active');
+            if(cat === 'all') displayProducts(products);
+            else displayProducts(products.filter(p => p.category === cat));
+        }
+
+        function toggleCart() { document.getElementById('cartSidebar').classList.toggle('active'); }
+        
+        function toggleTheme() {
+            const currentTheme = document.documentElement.getAttribute('data-theme');
+            const newTheme = currentTheme === 'dark' ? 'light' : 'dark';
+            document.documentElement.setAttribute('data-theme', newTheme);
+            document.querySelector('.theme-toggle i').className = newTheme === 'dark' ? 'fas fa-sun' : 'fas fa-moon';
+        }
+
+        function addToCart(id) {
+            const product = products.find(p => p.id === id);
+            const exist = cart.find(item => item.id === id);
+            if(exist) { exist.qty++; } 
+            else { cart.push({...product, qty: 1}); }
+            updateCartUI();
+        }
+
+        function changeQty(id, delta) {
+            const item = cart.find(i => i.id === id);
+            if(item) {
+                item.qty += delta;
+                if(item.qty <= 0) cart = cart.filter(i => i.id !== id);
+                updateCartUI();
+            }
+        }
+
+        function updateCartUI() {
+            const totalCount = cart.reduce((sum, item) => sum + item.qty, 0);
+            document.getElementById('cart-count').innerText = totalCount;
+            
+            const container = document.getElementById('cartItems');
+            if(cart.length === 0) {
+                container.innerHTML = '<p style="text-align: center; color: #999; margin-top: 20px;">السلة فارغة حالياً</p>';
+                document.getElementById('cartTotal').innerText = '0.00 €';
+                return;
+            }
+            
+            container.innerHTML = '';
+            let total = 0;
+            cart.forEach(item => {
+                total += (item.price * item.qty);
+                container.innerHTML += `
+                    <div class="cart-item">
+                        <div>
+                            <h4>${item.name}</h4>
+                            <small>${item.price} € × ${item.qty}</small>
+                            <div class="qty-controls">
+                                <button class="qty-btn" onclick="changeQty(${item.id}, -1)">-</button>
+                                <span>${item.qty}</span>
+                                <button class="qty-btn" onclick="changeQty(${item.id}, 1)">+</button>
+                            </div>
+                        </div>
+                        <span style="font-weight:bold;">${item.price * item.qty} €</span>
+                    </div>
+                `;
+            });
+            document.getElementById('cartTotal').innerText = total + '.00 €';
+        }
+
+        function checkout() {
+            if(cart.length === 0) { alert('السلة فارغة!'); return; }
+            let message = "🛍️ *طلب جديد من متجر فاشن ستور*\\n\\n";
+            cart.forEach(item => {
+                message += `▪️ *${item.name}*\\n   الكمية: ${item.qty} × السعر: ${item.price} €\\n`;
+            });
+            message += `\\n💰 *الإجمالي النهائي:* ${document.getElementById('cartTotal').innerText}`;
+            
+            const whatsappNumber = "201002088342"; 
+            window.open(`https://wa.me/${whatsappNumber}?text=${encodeURIComponent(message)}`, '_blank');
+        }
+
+        displayProducts(products);
+    </script>
+</body>
+</html>
+"""
+
+with open("fashion_store_final.html", "w", encoding="utf-8") as f:
+    f.write(fashion_store_html)
+print("Fashion store created successfully with Samera Mohamed branding!")
